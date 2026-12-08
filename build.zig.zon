@@ -1,0 +1,7 @@
+.{
+    .name = .ankiz,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{""},
+    .fingerprint = 0xf9e445dde9dc3753,
+}
