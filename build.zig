@@ -17,12 +17,25 @@ pub fn build(b: *std.Build) !void {
         .optimize = optimize,
     });
 
+    const lib_check = b.addExecutable(.{
+        .name = "foo",
+        .root_module = lib_mod,
+    });
+
     // Build a static library (.a / .lib) into zig-out/lib/
     const lib = b.addLibrary(.{
         .name = "ankiz-lib",
         .linkage = .static,
         .root_module = lib_mod,
     });
+
+    const zstd_dep = b.dependency("zstd", .{
+        .target = target,
+        .optimize = optimize,
+    });
+
+    cli_mod.addImport("zstd", zstd_dep.module("zstd"));
+    lib_mod.addImport("zstd", zstd_dep.module("zstd"));
 
     const exe = b.addExecutable(.{
         .name = "app",
@@ -46,4 +59,7 @@ pub fn build(b: *std.Build) !void {
     const run_tests = b.addRunArtifact(unit_tests);
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
+
+    const check = b.step("check", "Check is lib compiles");
+    check.dependOn(&lib_check.step);
 }
